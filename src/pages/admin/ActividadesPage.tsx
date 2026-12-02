@@ -8,18 +8,38 @@ import { asSchema, ids, intNumber, required, str, toIds, toOptions } from '../..
 import type { Actividad, TipoActividad } from '../../models';
 import { useDataStore } from '../../stores/dataStore';
 
+const CUPO_MAXIMO_LIMITE = 500;
+
 const schema = asSchema(
   z.object({
     nombre: required,
     tipo: z.enum(['Clase', 'Musculación']),
     descripcion: z.string().trim(),
-    cupoMaximo: intNumber.refine((v) => Number(v) > 0 && Number(v) <= 500, 'El cupo debe estar entre 1 y 500'),
+    cupoMaximo: intNumber.refine(
+      (v) => Number(v) > 0 && Number(v) <= CUPO_MAXIMO_LIMITE,
+      `El cupo debe estar entre 1 y ${CUPO_MAXIMO_LIMITE}`,
+    ),
     planes: ids.min(1, 'Elegí al menos un plan'),
     materiales: ids,
     maquinas: ids,
     profesores: ids,
   }),
 );
+
+// Tipo, materiales, máquinas y profesores todavía no tienen backend: solo modo demo.
+const campoTipo: FieldDef[] = MODULOS_DEMO
+  ? [
+      {
+        name: 'tipo',
+        label: 'Tipo',
+        type: 'select',
+        options: [
+          { value: 'Clase', label: 'Clase grupal' },
+          { value: 'Musculación', label: 'Musculación' },
+        ],
+      },
+    ]
+  : [];
 
 export default function ActividadesPage() {
   const actividades = useDataStore((s) => s.actividades);
@@ -28,41 +48,29 @@ export default function ActividadesPage() {
   const maquinas = useDataStore((s) => s.maquinas);
   const profesores = useDataStore((s) => s.profesores);
 
-  // Tipo, materiales, máquinas y profesores todavía no tienen backend: solo modo demo.
-  const fields = useMemo<FieldDef[]>(
-    () => [
+  const fields = useMemo<FieldDef[]>(() => {
+    const camposRecursos: FieldDef[] = MODULOS_DEMO
+      ? [
+          { name: 'materiales', label: 'Materiales', type: 'multi', options: toOptions(materiales, (m) => m.descripcion) },
+          { name: 'maquinas', label: 'Máquinas', type: 'multi', options: toOptions(maquinas, (m) => m.nombre) },
+          {
+            name: 'profesores',
+            label: 'Profesores',
+            type: 'multi',
+            options: toOptions(profesores.filter((p) => !p.fechaBaja), (p) => fullName(p.nombre, p.apellido)),
+          },
+        ]
+      : [];
+
+    return [
       { name: 'nombre', label: 'Nombre', type: 'text' },
-      ...(MODULOS_DEMO
-        ? [
-            {
-              name: 'tipo',
-              label: 'Tipo',
-              type: 'select' as const,
-              options: [
-                { value: 'Clase', label: 'Clase grupal' },
-                { value: 'Musculación', label: 'Musculación' },
-              ],
-            },
-          ]
-        : []),
+      ...campoTipo,
       { name: 'descripcion', label: 'Descripción', type: 'textarea' },
       { name: 'cupoMaximo', label: 'Cupo máximo por clase', type: 'number' },
       { name: 'planes', label: 'Planes habilitados', type: 'multi', options: toOptions(planes, (p) => p.nombre) },
-      ...(MODULOS_DEMO
-        ? [
-            { name: 'materiales', label: 'Materiales', type: 'multi' as const, options: toOptions(materiales, (m) => m.descripcion) },
-            { name: 'maquinas', label: 'Máquinas', type: 'multi' as const, options: toOptions(maquinas, (m) => m.nombre) },
-            {
-              name: 'profesores',
-              label: 'Profesores',
-              type: 'multi' as const,
-              options: toOptions(profesores.filter((p) => !p.fechaBaja), (p) => fullName(p.nombre, p.apellido)),
-            },
-          ]
-        : []),
-    ],
-    [planes, materiales, maquinas, profesores],
-  );
+      ...camposRecursos,
+    ];
+  }, [planes, materiales, maquinas, profesores]);
 
   const names = <T extends { id: number }>(list: T[], selected: number[], label: (item: T) => string) =>
     list
@@ -79,7 +87,7 @@ export default function ActividadesPage() {
       items={actividades}
       fields={fields}
       schema={schema}
-      searchText={(a) => `${a.nombre} ${a.tipo}`}
+      searchText={(a) => (MODULOS_DEMO ? `${a.nombre} ${a.tipo}` : a.nombre)}
       toForm={(a) => ({
         nombre: str(a?.nombre),
         tipo: a?.tipo ?? 'Clase',
