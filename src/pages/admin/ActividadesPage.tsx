@@ -26,7 +26,6 @@ const schema = asSchema(
   }),
 );
 
-// Tipo, materiales, máquinas y profesores todavía no tienen backend: solo modo demo.
 const campoTipo: FieldDef[] = MODULOS_DEMO
   ? [
       {
