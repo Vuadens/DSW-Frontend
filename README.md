@@ -59,7 +59,7 @@ En este repositorio está el frontend. La API, la base de datos y el modelo de d
 
 | Rol | Qué puede hacer |
 |---|---|
-| **Administrador** | Gestionar socios, profesores, planes, actividades, clases y turnos. Inscribir socios, registrar cobros y consultar lo cobrado y adeudado por mes. |
+| **Administrador** | Gestionar socios, profesores, planes, actividades, clases, turnos y materiales. Inscribir socios, registrar cobros y consultar lo cobrado y adeudado por mes. |
 | **Profesor** | Ver su agenda, actualizar sus datos y consultar los socios de cada plan, sin acceder al estado de sus cuotas. |
 | **Socio** | Reservar y cancelar clases, y consultar sus reservas, sus cuotas y sus datos. |
 
@@ -178,7 +178,7 @@ Mantuvimos dos modos para poder mostrar la interfaz completa sin instalar nada y
 | **Datos** | En memoria; se pierden al recargar | Los de la base, por medio de la API |
 | **Inicio de sesión** | Local | JWT; un error 401 cierra la sesión |
 | **Fecha actual** | Fija en 11 de octubre de 2026 | La real |
-| **Módulos sin backend** | Finanzas, máquinas, materiales, recuperar clave, foto de perfil, sueldos y clases por período | Ocultos |
+| **Módulos sin backend** | Finanzas, máquinas, recuperar clave, foto de perfil, sueldos y clases por período | Ocultos |
 
 La [demo publicada](https://dsw-frontend-sand.vercel.app) corre en modo demo.
 

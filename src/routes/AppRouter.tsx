@@ -59,7 +59,7 @@ export const AppRouter = () => (
           <Route path="actividades" element={<ByRole admin={<Actividades />} />} />
           <Route path="maquinas" element={demo(<ByRole admin={<Maquinas />} />)} />
           <Route path="turnos" element={<ByRole admin={<Turnos />} />} />
-          <Route path="materiales" element={demo(<ByRole admin={<Materiales />} />)} />
+          <Route path="materiales" element={<ByRole admin={<Materiales />} />} />
           <Route path="cuotas" element={<ByRole admin={<CuotasAdmin />} socio={<MisCuotas />} />} />
           <Route path="finanzas" element={demo(<ByRole admin={<Finanzas />} />)} />
           <Route path="clases" element={<ByRole admin={<ClasesAdmin />} socio={<Reservar />} />} />

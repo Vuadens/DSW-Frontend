@@ -23,7 +23,7 @@ const NAV: Record<Role, { to: string; label: string; end?: boolean; demo?: boole
     { to: '/app/clases', label: 'Clases' },
     { to: '/app/maquinas', label: 'Máquinas', demo: true },
     { to: '/app/turnos', label: 'Turnos' },
-    { to: '/app/materiales', label: 'Materiales', demo: true },
+    { to: '/app/materiales', label: 'Materiales' },
     { to: '/app/perfil', label: 'Actualizar mis datos' },
   ],
   profesor: [
