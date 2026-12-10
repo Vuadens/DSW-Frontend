@@ -8,12 +8,17 @@ import { asSchema, ids, intNumber, required, str, toIds, toOptions } from '../..
 import type { Actividad, TipoActividad } from '../../models';
 import { useDataStore } from '../../stores/dataStore';
 
+const CUPO_MAXIMO_LIMITE = 500;
+
 const schema = asSchema(
   z.object({
     nombre: required,
     tipo: z.enum(['Clase', 'Musculación']),
     descripcion: z.string().trim(),
-    cupoMaximo: intNumber.refine((v) => Number(v) > 0 && Number(v) <= 500, 'El cupo debe estar entre 1 y 500'),
+    cupoMaximo: intNumber.refine(
+      (v) => Number(v) > 0 && Number(v) <= CUPO_MAXIMO_LIMITE,
+      `El cupo debe estar entre 1 y ${CUPO_MAXIMO_LIMITE}`,
+    ),
     planes: ids.min(1, 'Elegí al menos un plan'),
     materiales: ids,
     maquinas: ids,
@@ -28,7 +33,6 @@ export default function ActividadesPage() {
   const maquinas = useDataStore((s) => s.maquinas);
   const profesores = useDataStore((s) => s.profesores);
 
-  // Tipo, materiales, máquinas y profesores todavía no tienen backend: solo modo demo.
   const fields = useMemo<FieldDef[]>(
     () => [
       { name: 'nombre', label: 'Nombre', type: 'text' },
@@ -79,7 +83,7 @@ export default function ActividadesPage() {
       items={actividades}
       fields={fields}
       schema={schema}
-      searchText={(a) => `${a.nombre} ${a.tipo}`}
+      searchText={(a) => a.nombre}
       toForm={(a) => ({
         nombre: str(a?.nombre),
         tipo: a?.tipo ?? 'Clase',
