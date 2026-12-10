@@ -179,7 +179,6 @@ export const useDataStore = create<DataState>((set, get) => ({
         role === 'admin' ? materialesService.list() : Promise.resolve([] as Material[]),
       ]);
       // Los ids del backend no coinciden con los del seed local: no se mezclan datos.
-      // Las máquinas no tienen backend todavía: en modo conectado quedan vacías.
       set({ planes, socios, profesores, turnos, actividades, clases, inscripciones, cuotas, materiales, maquinas: [], loading: false });
       return {};
     } catch (error) {
