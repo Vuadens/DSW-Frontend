@@ -26,20 +26,6 @@ const schema = asSchema(
   }),
 );
 
-const campoTipo: FieldDef[] = MODULOS_DEMO
-  ? [
-      {
-        name: 'tipo',
-        label: 'Tipo',
-        type: 'select',
-        options: [
-          { value: 'Clase', label: 'Clase grupal' },
-          { value: 'Musculación', label: 'Musculación' },
-        ],
-      },
-    ]
-  : [];
-
 export default function ActividadesPage() {
   const actividades = useDataStore((s) => s.actividades);
   const planes = useDataStore((s) => s.planes);
@@ -47,29 +33,40 @@ export default function ActividadesPage() {
   const maquinas = useDataStore((s) => s.maquinas);
   const profesores = useDataStore((s) => s.profesores);
 
-  const fields = useMemo<FieldDef[]>(() => {
-    const camposRecursos: FieldDef[] = MODULOS_DEMO
-      ? [
-          { name: 'materiales', label: 'Materiales', type: 'multi', options: toOptions(materiales, (m) => m.descripcion) },
-          { name: 'maquinas', label: 'Máquinas', type: 'multi', options: toOptions(maquinas, (m) => m.nombre) },
-          {
-            name: 'profesores',
-            label: 'Profesores',
-            type: 'multi',
-            options: toOptions(profesores.filter((p) => !p.fechaBaja), (p) => fullName(p.nombre, p.apellido)),
-          },
-        ]
-      : [];
-
-    return [
+  const fields = useMemo<FieldDef[]>(
+    () => [
       { name: 'nombre', label: 'Nombre', type: 'text' },
-      ...campoTipo,
+      ...(MODULOS_DEMO
+        ? [
+            {
+              name: 'tipo',
+              label: 'Tipo',
+              type: 'select' as const,
+              options: [
+                { value: 'Clase', label: 'Clase grupal' },
+                { value: 'Musculación', label: 'Musculación' },
+              ],
+            },
+          ]
+        : []),
       { name: 'descripcion', label: 'Descripción', type: 'textarea' },
       { name: 'cupoMaximo', label: 'Cupo máximo por clase', type: 'number' },
       { name: 'planes', label: 'Planes habilitados', type: 'multi', options: toOptions(planes, (p) => p.nombre) },
-      ...camposRecursos,
-    ];
-  }, [planes, materiales, maquinas, profesores]);
+      ...(MODULOS_DEMO
+        ? [
+            { name: 'materiales', label: 'Materiales', type: 'multi' as const, options: toOptions(materiales, (m) => m.descripcion) },
+            { name: 'maquinas', label: 'Máquinas', type: 'multi' as const, options: toOptions(maquinas, (m) => m.nombre) },
+            {
+              name: 'profesores',
+              label: 'Profesores',
+              type: 'multi' as const,
+              options: toOptions(profesores.filter((p) => !p.fechaBaja), (p) => fullName(p.nombre, p.apellido)),
+            },
+          ]
+        : []),
+    ],
+    [planes, materiales, maquinas, profesores],
+  );
 
   const names = <T extends { id: number }>(list: T[], selected: number[], label: (item: T) => string) =>
     list
@@ -86,7 +83,7 @@ export default function ActividadesPage() {
       items={actividades}
       fields={fields}
       schema={schema}
-      searchText={(a) => (MODULOS_DEMO ? `${a.nombre} ${a.tipo}` : a.nombre)}
+      searchText={(a) => a.nombre}
       toForm={(a) => ({
         nombre: str(a?.nombre),
         tipo: a?.tipo ?? 'Clase',
